@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440">
+  <g data-part="matrix">
+    <ellipse cx="380" cy="220" rx="330" ry="185" fill="#141f3d"/>
+  </g>
+  <g data-part="inner_membrane">
+    <path d="M380,45 C540,45 690,120 690,220 C690,320 540,395 380,395 C220,395 70,320 70,220 C70,120 220,45 380,45 Z" fill="none" stroke="#4f8cff" stroke-width="10"/>
+    <path d="M300,60 C300,60 250,140 300,190 C350,240 300,320 300,380" fill="none" stroke="#4f8cff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M470,55 C470,55 520,140 470,195 C420,250 470,330 470,385" fill="none" stroke="#4f8cff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M150,110 C150,110 210,160 190,220 C170,280 230,330 230,330" fill="none" stroke="#2fd4f0" stroke-width="10" stroke-linecap="round"/>
+    <path d="M610,110 C610,110 550,160 570,220 C590,280 530,330 530,330" fill="none" stroke="#2fd4f0" stroke-width="10" stroke-linecap="round"/>
+    <path d="M380,75 C380,75 360,150 380,220 C400,290 380,365 380,365" fill="none" stroke="#4f8cff" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g data-part="outer_membrane">
+    <ellipse cx="380" cy="220" rx="345" ry="198" fill="none" stroke="#eef2fb" stroke-width="8"/>
+  </g>
+</svg>

@@ -1,0 +1,362 @@
+{
+  "topic": "How the heart works",
+  "voice": "af_heart",
+  "speed": 1.08,
+  "scenes": [
+    {
+      "id": "hook",
+      "archetype": "title",
+      "T": 0.85,
+      "beatLoop": true,
+      "sentences": [
+        {
+          "text": "Your heart beats about one hundred thousand times every single day.",
+          "state": {
+            "cam": [
+              640,
+              380,
+              0.85,
+              930,
+              345
+            ],
+            "ui_title": 1,
+            "silOp": 1,
+            "beat": 1,
+            "vVC": 0.22,
+            "vPA": 0.22,
+            "vPV": 0.22,
+            "vAO": 0.22,
+            "bodyOp": 0.35,
+            "lungsOp": 0.35
+          }
+        },
+        {
+          "text": "But how does this fist-sized pump actually work?",
+          "state": {
+            "cam": [
+              640,
+              380,
+              0.9,
+              930,
+              345
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "archetype": "schematic",
+      "T": 0.85,
+      "beatLoop": true,
+      "sentences": [
+        {
+          "text": "It has four chambers.",
+          "state": {
+            "cam": [
+              640,
+              380,
+              1.35,
+              600,
+              335
+            ],
+            "ui_title": 0,
+            "labOp": 1,
+            "bodyOp": 0.1,
+            "lungsOp": 0.1,
+            "vVC": 0.12,
+            "vPA": 0.12,
+            "vPV": 0.12,
+            "vAO": 0.12
+          }
+        },
+        {
+          "text": "The two on top, called atria, receive blood.",
+          "state": {
+            "chRA": 1,
+            "chLA": 1,
+            "chRV": 0.3,
+            "chLV": 0.3,
+            "annotAtria": 1
+          }
+        },
+        {
+          "text": "The two below, called ventricles, pump it out.",
+          "state": {
+            "chRA": 0.3,
+            "chLA": 0.3,
+            "chRV": 1,
+            "chLV": 1,
+            "annotAtria": 0.4,
+            "annotVent": 1
+          }
+        },
+        {
+          "text": "Valves between them keep blood flowing one way.",
+          "state": {
+            "chRA": 0.8,
+            "chLA": 0.8,
+            "chRV": 0.8,
+            "chLV": 0.8,
+            "annotAtria": 0.4,
+            "annotVent": 0.4,
+            "valvesOp": 1,
+            "annotValve": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "blue_loop",
+      "archetype": "schematic",
+      "T": 0.85,
+      "beatLoop": true,
+      "steps": [
+        "Body to right atrium",
+        "Right ventricle to lungs",
+        "Oxygen is picked up"
+      ],
+      "sentences": [
+        {
+          "text": "Oxygen-poor blood returns from the body into the right atrium.",
+          "state": {
+            "cam": [
+              640,
+              380,
+              0.86,
+              600,
+              325
+            ],
+            "labOp": 0.55,
+            "annotAtria": 0,
+            "annotVent": 0,
+            "annotValve": 0,
+            "valvesOp": 0.7,
+            "bodyOp": 1,
+            "lungsOp": 0.45,
+            "partOp": 1,
+            "legBlue": 1,
+            "ui_steps3": 1,
+            "step3": 0,
+            "vVC": 1,
+            "vPA": 0.25,
+            "vPV": 0.12,
+            "vAO": 0.12,
+            "chRA": 1,
+            "chRV": 0.55,
+            "chLA": 0.28,
+            "chLV": 0.28
+          }
+        },
+        {
+          "text": "It drops into the right ventricle, which pumps it to the lungs.",
+          "state": {
+            "step3": 1,
+            "vVC": 0.5,
+            "vPA": 1,
+            "chRA": 0.7,
+            "chRV": 1,
+            "lungsOp": 0.8
+          }
+        },
+        {
+          "text": "There, it picks up fresh oxygen.",
+          "state": {
+            "step3": 2,
+            "vPA": 0.6,
+            "vPV": 0.45,
+            "chRV": 0.5,
+            "lungsOp": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "red_loop",
+      "archetype": "schematic",
+      "T": 0.85,
+      "beatLoop": true,
+      "steps": [
+        "Lungs to left atrium",
+        "Left ventricle pumps",
+        "Out through the aorta"
+      ],
+      "sentences": [
+        {
+          "text": "Oxygen-rich blood flows back into the left atrium.",
+          "state": {
+            "legBlue": 0,
+            "legRed": 1,
+            "ui_steps3": 0,
+            "ui_steps4": 1,
+            "step4": 0,
+            "vVC": 0.12,
+            "vPA": 0.12,
+            "vPV": 1,
+            "vAO": 0.25,
+            "bodyOp": 0.45,
+            "lungsOp": 1,
+            "chRA": 0.28,
+            "chRV": 0.28,
+            "chLA": 1,
+            "chLV": 0.55
+          }
+        },
+        {
+          "text": "It drops into the left ventricle, the strongest chamber.",
+          "state": {
+            "step4": 1,
+            "vPV": 0.5,
+            "vAO": 0.5,
+            "chLA": 0.7,
+            "chLV": 1,
+            "lungsOp": 0.6
+          }
+        },
+        {
+          "text": "From there, it is pushed out through the aorta to the whole body.",
+          "state": {
+            "step4": 2,
+            "vAO": 1,
+            "vPV": 0.3,
+            "chLA": 0.4,
+            "chLV": 0.8,
+            "bodyOp": 1,
+            "lungsOp": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "cycle",
+      "archetype": "schematic",
+      "T": 4,
+      "cycleMode": "cued",
+      "steps": [
+        "Atria squeeze",
+        "Ventricles squeeze",
+        "Relax and refill"
+      ],
+      "sfx": [
+        {
+          "sentence": 2,
+          "at": 0.15,
+          "type": "lub"
+        },
+        {
+          "sentence": 3,
+          "at": 0.1,
+          "type": "dub"
+        }
+      ],
+      "sentences": [
+        {
+          "text": "Every heartbeat follows a simple rhythm.",
+          "state": {
+            "cam": [
+              640,
+              380,
+              1.28,
+              610,
+              335
+            ],
+            "legRed": 0,
+            "ui_steps4": 0,
+            "ui_steps5": 0.55,
+            "step5": -1,
+            "labOp": 0.7,
+            "valvesOp": 1,
+            "vlabOp": 1,
+            "bodyOp": 0,
+            "lungsOp": 0,
+            "partOp": 0.35,
+            "vVC": 0.3,
+            "vPA": 0.3,
+            "vPV": 0.3,
+            "vAO": 0.3,
+            "chRA": 0.85,
+            "chRV": 0.85,
+            "chLA": 0.85,
+            "chLV": 0.85,
+            "cyc": 0,
+            "beat": 1
+          }
+        },
+        {
+          "text": "First, the atria squeeze, filling the ventricles.",
+          "state": {
+            "ui_steps5": 1,
+            "step5": 0,
+            "cyc": 0.16,
+            "_dur": "full",
+            "_ease": "none"
+          }
+        },
+        {
+          "text": "Next, the ventricles contract, opening the exit valves and sending blood onward.",
+          "state": {
+            "step5": 1,
+            "cyc": 0.46,
+            "_dur": "full",
+            "_ease": "none"
+          }
+        },
+        {
+          "text": "Then everything relaxes and refills.",
+          "state": {
+            "step5": 2,
+            "cyc": 1,
+            "_dur": "full",
+            "_ease": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "archetype": "recap",
+      "T": 0.85,
+      "beatLoop": true,
+      "sentences": [
+        {
+          "text": "Four chambers, four valves, two loops.",
+          "state": {
+            "cam": [
+              640,
+              380,
+              0.85,
+              930,
+              345
+            ],
+            "ui_steps5": 0,
+            "step5": 2,
+            "labOp": 0,
+            "valvesOp": 0.8,
+            "vlabOp": 0,
+            "ui_recap": 1,
+            "recapItems": 3,
+            "_dur": 1.6,
+            "bodyOp": 0.6,
+            "lungsOp": 0.6,
+            "partOp": 1,
+            "vVC": 0.9,
+            "vPA": 0.9,
+            "vPV": 0.9,
+            "vAO": 0.9,
+            "chRA": 0.9,
+            "chRV": 0.9,
+            "chLA": 0.9,
+            "chLV": 0.9,
+            "cyc": 0
+          }
+        },
+        {
+          "text": "One heartbeat at a time, your heart keeps you going.",
+          "state": {
+            "recapTag": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+ "slug": "mitochondrion",
+ "name": "Mitochondrion",
+ "keywords": [
+  "mitochondria",
+  "organelle",
+  "powerhouse",
+  "cell",
+  "respiration",
+  "ATP",
+  "cristae"
+ ],
+ "description": "A bean-shaped mitochondrion with inner folded cristae and outer membrane, shown as a flat schematic.",
+ "viewBox": "0 0 400 240",
+ "parts": [
+  {
+   "name": "outer_membrane",
+   "description": "Outer smooth membrane shell"
+  },
+  {
+   "name": "inner_membrane",
+   "description": "Inner membrane with folded cristae"
+  },
+  {
+   "name": "matrix",
+   "description": "Interior matrix space"
+  }
+ ],
+ "anchors": {
+  "outer_membrane": [
+   200,
+   30
+  ],
+  "inner_membrane": [
+   200,
+   120
+  ],
+  "matrix": [
+   200,
+   120
+  ]
+ }
+}

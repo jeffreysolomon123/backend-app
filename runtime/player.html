@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/node_modules/katex/dist/katex.min.css">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+*,*::before,*::after{transition:none!important;animation:none!important}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#0b1226}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;font-family:Inter,sans-serif;color:#eef2fb;
+  background:radial-gradient(ellipse at 72% 35%,#16244f 0%,#0b1226 52%,#060a18 100%)}
+body.qa #stage{background:#0b1226}
+#bg{position:absolute;left:0;top:0}
+.scene{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden}
+#cap{position:absolute;left:0;top:630px;width:1280px;height:90px;display:flex;align-items:center;justify-content:center}
+#capbox{max-width:1040px;padding:8px 22px;border-radius:14px;background:rgba(6,10,24,.72);font-weight:600;font-size:26px;line-height:1.28;text-align:center}
+#capbox .w{color:#eef2fb}
+#capbox .w.future{color:rgba(238,242,251,.72)}
+#capbox .w.now{color:#ffb547}
+#capbox .who{font-weight:800;margin-right:10px}
+#chips{position:absolute;left:28px;top:648px}
+</style></head>
+<body><div id="stage"><svg id="bg" width="1280" height="720"></svg></div>
+<script src="/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="/node_modules/katex/dist/katex.min.js"></script>
+<script type="module" src="/runtime/player.js"></script>
+</body></html>

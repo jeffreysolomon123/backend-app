@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560">
+  <g data-part="alpha1">
+    <circle cx="200" cy="190" r="118" fill="#4f8cff" fill-opacity="0.28" stroke="#4f8cff" stroke-width="4"/>
+  </g>
+  <g data-part="alpha2">
+    <circle cx="440" cy="370" r="118" fill="#4f8cff" fill-opacity="0.28" stroke="#4f8cff" stroke-width="4"/>
+  </g>
+  <g data-part="beta1">
+    <circle cx="440" cy="190" r="118" fill="#a78bfa" fill-opacity="0.28" stroke="#a78bfa" stroke-width="4"/>
+  </g>
+  <g data-part="beta2">
+    <circle cx="200" cy="370" r="118" fill="#a78bfa" fill-opacity="0.28" stroke="#a78bfa" stroke-width="4"/>
+  </g>
+  <g data-part="heme1">
+    <circle cx="200" cy="190" r="34" fill="#ff5d6c" fill-opacity="0.35" stroke="#ff5d6c" stroke-width="3"/>
+    <rect x="186" y="176" width="28" height="28" rx="5" fill="#ff5d6c"/>
+  </g>
+  <g data-part="heme2">
+    <circle cx="440" cy="370" r="34" fill="#ff5d6c" fill-opacity="0.35" stroke="#ff5d6c" stroke-width="3"/>
+    <rect x="426" y="356" width="28" height="28" rx="5" fill="#ff5d6c"/>
+  </g>
+  <g data-part="heme3">
+    <circle cx="440" cy="190" r="34" fill="#ff5d6c" fill-opacity="0.35" stroke="#ff5d6c" stroke-width="3"/>
+    <rect x="426" y="176" width="28" height="28" rx="5" fill="#ff5d6c"/>
+  </g>
+  <g data-part="heme4">
+    <circle cx="200" cy="370" r="34" fill="#ff5d6c" fill-opacity="0.35" stroke="#ff5d6c" stroke-width="3"/>
+    <rect x="186" y="356" width="28" height="28" rx="5" fill="#ff5d6c"/>
+  </g>
+</svg>

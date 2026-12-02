@@ -1,0 +1,39 @@
+{
+ "slug": "oil-barrel",
+ "name": "Crude oil barrel",
+ "keywords": [
+  "oil",
+  "barrel",
+  "crude",
+  "drum",
+  "petroleum",
+  "fuel",
+  "tank"
+ ],
+ "description": "A simple upright oil drum with two rolling hoops and a bung, side view.",
+ "viewBox": "0 0 200 260",
+ "parts": [
+  {
+   "name": "body",
+   "description": "main drum body"
+  },
+  {
+   "name": "hoops",
+   "description": "two horizontal reinforcing rings"
+  },
+  {
+   "name": "bung",
+   "description": "filler cap on top"
+  }
+ ],
+ "anchors": {
+  "body": [
+   100,
+   130
+  ],
+  "bung": [
+   100,
+   18
+  ]
+ }
+}

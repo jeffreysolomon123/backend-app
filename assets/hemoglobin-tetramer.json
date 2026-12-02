@@ -1,0 +1,68 @@
+{
+ "slug": "hemoglobin-tetramer",
+ "name": "Hemoglobin tetramer schematic",
+ "keywords": [
+  "hemoglobin",
+  "protein",
+  "subunit",
+  "heme",
+  "iron",
+  "oxygen",
+  "red blood cell",
+  "tetramer"
+ ],
+ "description": "Four globin subunits (two alpha, two beta) in a tetrahedral arrangement, each with a heme disc holding an iron ion at its centre.",
+ "viewBox": "0 0 640 560",
+ "parts": [
+  {
+   "name": "alpha1",
+   "description": "alpha subunit top-left"
+  },
+  {
+   "name": "alpha2",
+   "description": "alpha subunit bottom-right"
+  },
+  {
+   "name": "beta1",
+   "description": "beta subunit top-right"
+  },
+  {
+   "name": "beta2",
+   "description": "beta subunit bottom-left"
+  },
+  {
+   "name": "heme1",
+   "description": "heme disc in alpha1"
+  },
+  {
+   "name": "heme2",
+   "description": "heme disc in alpha2"
+  },
+  {
+   "name": "heme3",
+   "description": "heme disc in beta1"
+  },
+  {
+   "name": "heme4",
+   "description": "heme disc in beta2"
+  }
+ ],
+ "anchors": {
+  "heme1": [
+   200,
+   190
+  ],
+  "heme2": [
+   440,
+   370
+  ],
+  "heme3": [
+   440,
+   190
+  ],
+  "heme4": [
+   200,
+   370
+  ]
+ }
+}

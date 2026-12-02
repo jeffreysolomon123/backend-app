@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explainer generator</title>
+<style>
+:root{--bg:#0b1226;--panel:#141f3d;--line:#2d3d6b;--ink:#eef2fb;--muted:#9aa8c9;--accent:#4f8cff;--ok:#34d399;--bad:#ff5d6c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);padding:14px;border-radius:14px}
+input[type=text]{flex:1;min-width:280px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0e1730;color:var(--ink);font:inherit;font-size:16px}
+label{color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+button,.btn{padding:12px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border-radius:14px;padding:14px;min-width:0}
+.card h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+video{width:100%;border-radius:10px;background:#000;aspect-ratio:16/9}
+#log{height:420px;overflow:auto;margin:0;font:12px/1.5 ui-monospace,Consolas,monospace;color:#c9d3ec;white-space:pre-wrap;word-break:break-word}
+#status{font-weight:600}
+.done{color:var(--ok)} .error{color:var(--bad)}
+#stats{color:var(--muted);font-size:13px;margin-top:10px}
+#jobs a{color:var(--ink);text-decoration:none}
+#jobs li{margin:4px 0;color:var(--muted)}
+.chips span{display:inline-block;padding:4px 10px;margin:0 6px 6px 0;border-radius:99px;background:#1c2a52;color:var(--muted);cursor:pointer;font-size:13px}
+</style></head>
+<body><main>
+<h1>Topic → 1-minute explainer</h1>
+<p class="sub">Type any STEM topic. You get a 60-second 1280×720 motion-graphics video with voiceover and captions.</p>
+<form id="f">
+  <input id="topic" type="text" placeholder="e.g. Distillation of crude oil" autocomplete="off" required>
+  <label><input id="dialogue" type="checkbox"> dialogue mode</label>
+  <button id="go">Generate</button>
+</form>
+<div class="chips" style="margin-top:10px" id="ex"></div>
+<div class="grid">
+  <div class="card"><h2>Video</h2><video id="vid" controls></video>
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center"><a id="dl" class="btn" style="display:none">Download MP4</a><span id="status"></span></div>
+    <div id="stats"></div></div>
+  <div class="card"><h2>Progress</h2><pre id="log"></pre></div>
+</div>
+<div class="card" style="margin-top:16px"><h2>Recent jobs</h2><ul id="jobs" style="margin:0;padding-left:18px"></ul></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let job = null, next = 0, timer = null;
+['Distillation of crude oil', 'How the heart pumps blood', 'Pythagoras theorem, with a visual proof', 'Binary search on a sorted array', 'How wheels work']
+  .forEach(t => { const s = document.createElement('span'); s.textContent = t; s.onclick = () => $('topic').value = t; $('ex').appendChild(s); });
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  $('go').disabled = true; $('log').textContent = ''; $('stats').textContent = ''; $('dl').style.display = 'none'; $('vid').removeAttribute('src');
+  const r = await fetch('/api/jobs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: $('topic').value, dialogue: $('dialogue').checked }) });
+  if (!r.ok) { $('status').textContent = 'error: ' + await r.text(); $('go').disabled = false; return; }
+  open((await r.json()).job_id);
+};
+
+function open(id) {
+  job = id; next = 0; $('log').textContent = ''; clearInterval(timer);
+  $('status').className = ''; $('status').textContent = 'running…';
+  timer = setInterval(poll, 1000); poll();
+}
+
+async function poll() {
+  const r = await fetch(`/api/jobs/${job}?since=${next}`); if (!r.ok) return;
+  const s = await r.json(); next = s.next;
+  if (s.lines.length) { const L = $('log'); const atEnd = L.scrollTop + L.clientHeight >= L.scrollHeight - 20; L.textContent += s.lines.join('\n') + '\n'; if (atEnd) L.scrollTop = L.scrollHeight; }
+  if (s.status === 'done') {
+    clearInterval(timer); $('go').disabled = false; $('status').className = 'done'; $('status').textContent = 'done';
+    $('vid').src = `/jobs/${job}/video.mp4?ts=${Date.now()}`; $('dl').href = `/jobs/${job}/video.mp4?download=1`; $('dl').style.display = '';
+    if (s.summary) { const t = s.summary.llm_total; $('stats').textContent = `${s.summary.duration_s?.toFixed(1)}s video · built in ${s.summary.elapsed_s}s · DeepSeek ${t.calls} calls, $${t.cost.toFixed(4)} · fallback scenes: ${(s.summary.fallbacks || []).map(f => f.scene).join(', ') || 'none'}`; }
+    loadJobs();
+  } else if (s.status === 'error') {
+    clearInterval(timer); $('go').disabled = false; $('status').className = 'error'; $('status').textContent = 'failed: ' + (s.error || '');
+  }
+}
+
+async function loadJobs() {
+  const r = await fetch('/api/jobs'); const js = await r.json();
+  $('jobs').innerHTML = '';
+  js.forEach(j => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = '#'; a.textContent = j.topic + (j.dialogue ? ' (dialogue)' : '');
+    a.onclick = e => { e.preventDefault(); open(j.job_id); }; li.appendChild(a); li.append(j.done ? '  ✓' : '  …'); $('jobs').appendChild(li); });
+}
+loadJobs();
+</script></body></html>

@@ -1,0 +1,44 @@
+{
+ "slug": "mitochondrion-cross-section",
+ "name": "Mitochondrion cross-section",
+ "keywords": [
+  "mitochondria",
+  "organelle",
+  "cristae",
+  "matrix",
+  "inner membrane",
+  "outer membrane",
+  "cell",
+  "biology"
+ ],
+ "description": "Flat cross-section of a mitochondrion showing the smooth outer membrane, the inner membrane folded into cristae, and the gel-like matrix inside.",
+ "viewBox": "0 0 760 440",
+ "parts": [
+  {
+   "name": "outer_membrane",
+   "description": "smooth outer boundary"
+  },
+  {
+   "name": "inner_membrane",
+   "description": "inner membrane folded into cristae"
+  },
+  {
+   "name": "matrix",
+   "description": "gel-like interior space"
+  }
+ ],
+ "anchors": {
+  "outer_membrane": [
+   70,
+   220
+  ],
+  "inner_membrane": [
+   300,
+   90
+  ],
+  "matrix": [
+   380,
+   220
+  ]
+ }
+}

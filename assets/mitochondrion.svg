@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <g data-part="outer_membrane">
+    <path d="M60,120 C60,60 120,32 200,32 C280,32 340,60 340,120 C340,180 280,208 200,208 C120,208 60,180 60,120 Z" fill="#141f3d" stroke="#4f8cff" stroke-width="6"/>
+  </g>
+  <g data-part="matrix">
+    <path d="M80,120 C80,74 132,52 200,52 C268,52 320,74 320,120 C320,166 268,188 200,188 C132,188 80,166 80,120 Z" fill="#1c2a52"/>
+  </g>
+  <g data-part="inner_membrane">
+    <path d="M80,120 C80,74 132,52 200,52 C268,52 320,74 320,120 C320,166 268,188 200,188 C132,188 80,166 80,120 Z" fill="none" stroke="#2fd4f0" stroke-width="5"/>
+    <path d="M110,70 L110,170" stroke="#2fd4f0" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M150,62 L150,178" stroke="#2fd4f0" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M200,54 L200,186" stroke="#2fd4f0" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M250,62 L250,178" stroke="#2fd4f0" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M290,70 L290,170" stroke="#2fd4f0" stroke-width="5" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

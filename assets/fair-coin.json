@@ -1,0 +1,35 @@
+{
+ "slug": "fair-coin",
+ "name": "Fair coin",
+ "keywords": [
+  "coin",
+  "heads",
+  "tails",
+  "money",
+  "probability",
+  "flip",
+  "chance"
+ ],
+ "description": "A flat circular coin with a Heads face and a Tails face, each a named part that can be toggled.",
+ "viewBox": "0 0 400 400",
+ "parts": [
+  {
+   "name": "heads_face",
+   "description": "the Heads side of the coin"
+  },
+  {
+   "name": "tails_face",
+   "description": "the Tails side of the coin"
+  }
+ ],
+ "anchors": {
+  "heads_face": [
+   200,
+   200
+  ],
+  "tails_face": [
+   200,
+   200
+  ]
+ }
+}

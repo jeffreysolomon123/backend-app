@@ -1,0 +1,46 @@
+{
+ "slug": "stylized-heart",
+ "name": "Stylized flat heart",
+ "keywords": [
+  "heart",
+  "organ",
+  "pump",
+  "circulation",
+  "anatomy",
+  "cardiac"
+ ],
+ "description": "A flat stylized heart icon with two lobes, aorta stub and vessel stubs, made of named parts for pulsing and highlighting.",
+ "viewBox": "0 0 400 400",
+ "parts": [
+  {
+   "name": "body",
+   "description": "main heart silhouette"
+  },
+  {
+   "name": "aorta",
+   "description": "top vessel stub"
+  },
+  {
+   "name": "vessels",
+   "description": "side vessel stubs"
+  },
+  {
+   "name": "shine",
+   "description": "highlight gloss"
+  }
+ ],
+ "anchors": {
+  "body": [
+   200,
+   220
+  ],
+  "aorta": [
+   200,
+   60
+  ],
+  "vessels": [
+   330,
+   150
+  ]
+ }
+}

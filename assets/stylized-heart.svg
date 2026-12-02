@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <g data-part="vessels">
+    <path d="M300,150 C340,130 360,150 370,170" fill="none" stroke="#4f8cff" stroke-width="18" stroke-linecap="round"/>
+    <path d="M100,150 C60,130 40,150 30,170" fill="none" stroke="#4f8cff" stroke-width="18" stroke-linecap="round"/>
+  </g>
+  <g data-part="aorta">
+    <path d="M200,110 L200,40 C200,30 214,30 214,40 L214,90" fill="none" stroke="#ff5d6c" stroke-width="20" stroke-linecap="round"/>
+  </g>
+  <g data-part="body">
+    <path d="M200,360 C120,300 60,250 60,180 C60,120 110,90 155,100 C180,106 196,124 200,140 C204,124 220,106 245,100 C290,90 340,120 340,180 C340,250 280,300 200,360 Z" fill="#ff5d6c" stroke="#eef2fb" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <g data-part="shine">
+    <path d="M120,150 C130,130 160,125 175,140" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+  </g>
+</svg>

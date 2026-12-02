@@ -1,0 +1,11 @@
+fastapi>=0.110
+uvicorn>=0.29
+playwright==1.64.1
+kokoro-onnx>=0.4
+soundfile
+numpy
+pillow
+openai>=1.40
+python-dotenv
+imageio-ffmpeg
+model2vec>=0.4

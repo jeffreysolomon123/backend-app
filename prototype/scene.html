@@ -1,0 +1,258 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#070b18}
+#stage{position:relative;width:1280px;height:720px;font-family:Inter,sans-serif;color:#e8edf7;overflow:hidden;
+  background:radial-gradient(ellipse at 70% 40%,#13204a 0%,#0a1130 45%,#060916 100%)}
+#bg,#svg,#ovl{position:absolute;left:0;top:0}
+.abs{position:absolute;opacity:0;will-change:opacity;white-space:nowrap}
+.kicker{font-weight:600;font-size:17px;letter-spacing:.28em;color:#7aa2ff;text-transform:uppercase}
+.h1{font-weight:800;font-size:68px;line-height:1.04;letter-spacing:-.02em}
+.stat{font-weight:800;font-size:84px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#ff6b6b}
+.statl{font-weight:600;font-size:22px;color:#aab6d6;margin-top:2px}
+.step{display:flex;align-items:center;gap:14px;margin-bottom:16px;font-weight:600;font-size:22px;transition:none}
+.step .n{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;
+  background:#1c2a55;color:#9db4ff;flex:none}
+.leg{display:flex;align-items:center;gap:12px;font-weight:600;font-size:21px}
+.leg i{width:16px;height:16px;border-radius:50%;display:block}
+.ann{font-weight:800;font-size:22px;letter-spacing:.08em}
+.ann span{display:block;font-weight:600;font-size:19px;letter-spacing:0;color:#aab6d6;margin-top:3px}
+.rec{display:flex;align-items:baseline;gap:18px;font-weight:800;font-size:56px;letter-spacing:-.01em;margin-bottom:6px}
+.rec b{color:#ff6b6b;font-size:72px;width:56px;display:inline-block}
+.rec em{font-style:normal;font-weight:600;color:#e8edf7}
+#cap{position:absolute;left:0;width:1280px;top:632px;text-align:center;opacity:0}
+#cap span{display:inline-block;max-width:1020px;padding:12px 26px;border-radius:14px;background:rgba(5,8,22,.62);
+  font-weight:600;font-size:27px;line-height:1.3;backdrop-filter:blur(2px)}
+</style></head>
+<body><div id="stage">
+  <svg id="bg" width="1280" height="720"></svg>
+  <svg id="svg" width="1280" height="720"></svg>
+  <div id="ovl"></div>
+  <div id="cap"><span></span></div>
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=n=>gsap.parseEase(n);
+const el=(tag,at={},par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e;};
+
+/* ---------- defaults for every animatable key ---------- */
+const DEFAULT={cam:[640,380,0.86,640,325],vVC:.2,vPA:.2,vPV:.2,vAO:.2,chRA:.8,chRV:.8,chLA:.8,chLV:.8,bodyOp:.5,lungsOp:.5,
+ valvesOp:0,vlabOp:0,labOp:0,annotAtria:0,annotVent:0,annotValve:0,beat:1,partOp:0,silOp:1,ui_title:0,ui_steps3:0,ui_steps4:0,
+ ui_steps5:0,step3:0,step4:0,step5:0,ui_recap:0,recapItems:0,recapTag:0,legBlue:0,legRed:0,cyc:0};
+
+/* ---------- flatten storyboard states into keyframes ---------- */
+const KF=[];let acc=JSON.parse(JSON.stringify(DEFAULT));
+TL.scenes.forEach((sc,si)=>sc.sentences.forEach((s,i)=>{
+  const st=s.state||{};const prev=JSON.parse(JSON.stringify(acc));
+  for(const k in st) if(k[0]!=='_') acc[k]=st[k];
+  KF.push({t:Math.max(0,s.start-0.15),from:prev,to:JSON.parse(JSON.stringify(acc)),dur:st._dur??0.8,ease:st._ease||'power2.inOut',si});
+}));
+KF.forEach((k,i)=>{ if(k.dur==='full'){const nx=KF[i+1];k.dur=(nx?nx.t:TL.duration)-k.t;} });
+KF[0].from=KF[0].to;
+function stateAt(t){
+  let i=0;for(let j=0;j<KF.length;j++) if(KF[j].t<=t) i=j;
+  const k=KF[i],e=ease(k.ease)(clamp((t-k.t)/Math.max(0.001,k.dur)));
+  const o={};
+  for(const key in DEFAULT){const a=k.from[key],b=k.to[key];
+    o[key]=Array.isArray(a)?a.map((x,n)=>lerp(x,b[n],e)):lerp(a,b,e);}
+  return o;
+}
+
+/* ---------- background ---------- */
+const bg=document.getElementById('bg');
+const bgDots=[];
+for(let i=0;i<46;i++){const c=el('circle',{r:1+Math.random()*1.6,fill:'#7aa2ff'},bg);
+  bgDots.push({c,x:Math.random()*1280,y:Math.random()*720,sp:6+Math.random()*10,ph:Math.random()*6.28});}
+/* seeded so frames are deterministic */
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+bgDots.forEach(d=>{d.x=rnd()*1280;d.y=rnd()*720;d.sp=6+rnd()*10;d.ph=rnd()*6.28;d.c.setAttribute('r',(1+rnd()*1.6).toFixed(2));});
+
+/* ---------- main SVG ---------- */
+const svg=document.getElementById('svg');
+const defs=el('defs',{},svg);
+function grad(id,stops,attrs={}){const g=el('linearGradient',{id,...attrs},defs);stops.forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},g));}
+function rgrad(id,stops){const g=el('radialGradient',{id,cx:'40%',cy:'35%',r:'75%'},defs);stops.forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},g));}
+rgrad('gBlue',[[0,'#5b9bff'],[1,'#1d3a9e']]);
+rgrad('gRed',[[0,'#ff7b7b'],[1,'#a31d2e']]);
+grad('gLungs',[[0,'#2f6bff'],[1,'#ef4444']],{x1:0,y1:0,x2:1,y2:0});
+grad('gBody',[[0,'#2f6bff'],[1,'#ef4444']],{x1:0,y1:0,x2:1,y2:0});
+const f=el('filter',{id:'glow',x:'-40%',y:'-40%',width:'180%',height:'180%'},defs);
+el('feGaussianBlur',{stdDeviation:6,result:'b'},f);
+const fm=el('feMerge',{},f);el('feMergeNode',{in:'b'},fm);el('feMergeNode',{in:'SourceGraphic'},fm);
+
+const cam=el('g',{},svg);
+/* silhouette */
+const sil=el('path',{d:'M640,548 C540,510 462,450 462,350 C462,262 520,228 560,228 C600,228 628,248 640,276 C652,248 680,228 720,228 C760,228 818,262 818,350 C818,450 740,510 640,548 Z',
+  fill:'rgba(120,150,255,.07)',stroke:'rgba(140,170,255,.35)','stroke-width':2.5},cam);
+
+/* vessels */
+const VES={
+ vVC:{d:'M470,95 H420 V320 H485',c1:'#16307f',c2:'#3b82f6'},
+ vPA:{d:'M498,430 H380 V665 H470',c1:'#16307f',c2:'#3b82f6'},
+ vPV:{d:'M810,665 H890 V320 H800',c1:'#6d1420',c2:'#ef4444'},
+ vAO:{d:'M668,398 Q646,392 640,366 V122',c1:'#6d1420',c2:'#ef4444'}};
+const vesG={};
+for(const k in VES){const g=el('g',{},cam);
+  el('path',{d:VES[k].d,fill:'none',stroke:VES[k].c1,'stroke-width':30,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+  el('path',{d:VES[k].d,fill:'none',stroke:VES[k].c2,'stroke-width':20,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85},g);
+  vesG[k]=g;}
+
+/* organs (body top, lungs bottom) */
+function organ(x,y,w,h,fill,label){const g=el('g',{},cam);
+  el('rect',{x,y,width:w,height:h,rx:h/2,fill:'url(#'+fill+')',opacity:.28},g);
+  el('rect',{x,y,width:w,height:h,rx:h/2,fill:'none',stroke:'rgba(190,210,255,.7)','stroke-width':2.5},g);
+  const t=el('text',{x:x+w/2,y:y+h/2+7,'text-anchor':'middle','font-family':'Inter','font-weight':800,'font-size':21,'letter-spacing':'.18em',fill:'#eaf0ff'},g);t.textContent=label;return g;}
+const bodyG=organ(470,70,340,50,'gBody','BODY');
+const lungsG=organ(470,640,340,50,'gLungs','LUNGS');
+
+/* chambers */
+const CH={
+ RA:{cx:548,cy:305,g:'gBlue',n:'Right atrium',atr:1,d:'M480,335 C480,275 512,238 556,238 C590,238 612,258 616,290 L616,366 L500,366 C488,366 480,352 480,335 Z'},
+ LA:{cx:732,cy:305,g:'gRed',n:'Left atrium',atr:1,d:'M800,335 C800,275 768,238 724,238 C690,238 668,258 664,290 L664,366 L780,366 C792,366 800,352 800,335 Z'},
+ RV:{cx:566,cy:452,g:'gBlue',n:'Right ventricle',d:'M498,378 L634,378 L634,532 C570,505 505,450 490,410 C486,396 490,384 498,378 Z'},
+ LV:{cx:714,cy:452,g:'gRed',n:'Left ventricle',d:'M646,378 L782,378 C790,384 794,396 790,410 C775,450 710,505 646,532 Z'}};
+for(const k in CH){const c=CH[k];
+  c.g0=el('g',{},cam);
+  c.g1=el('g',{},c.g0);
+  c.g2=el('g',{},c.g1);
+  el('path',{d:c.d,fill:'url(#'+c.g+')',stroke:k==='LV'?'#ffd0d0':'rgba(255,255,255,.55)','stroke-width':k==='LV'?7:3,'stroke-linejoin':'round'},c.g2);
+  c.flash=el('path',{d:c.d,fill:'#fff',opacity:0},c.g2);
+  const t=el('text',{x:c.cx,y:c.cy+5,'text-anchor':'middle','font-family':'Inter','font-weight':800,'font-size':14,fill:'#fff','paint-order':'stroke',stroke:'rgba(0,0,40,.55)','stroke-width':3,opacity:0},c.g0);
+  t.textContent=c.n;c.label=t;}
+
+/* valves */
+const VAL={
+ tri:{type:'av',name:'Tricuspid',lx:470,ly:398,anchor:'end',leaves:[{px:506,py:372,len:50,ang:0,open:70},{px:610,py:372,len:50,ang:180,open:-70}]},
+ mit:{type:'av',name:'Mitral',lx:806,ly:398,anchor:'start',leaves:[{px:670,py:372,len:50,ang:0,open:70},{px:774,py:372,len:50,ang:180,open:-70}]},
+ pul:{type:'sl',name:'Pulmonary',lx:484,ly:462,anchor:'end',leaves:[{px:498,py:419,len:12,ang:90,open:70},{px:498,py:441,len:12,ang:-90,open:-70}]},
+ aor:{type:'sl',name:'Aortic',lx:672,ly:352,anchor:'start',leaves:[{px:630,py:372,len:11,ang:0,open:-70},{px:652,py:372,len:11,ang:180,open:70}]}};
+const valG=el('g',{},cam);
+for(const k in VAL){const v=VAL[k];v.rots=v.leaves.map(l=>{
+  const g=el('g',{transform:`translate(${l.px},${l.py})`},valG);const r=el('g',{},g);
+  el('line',{x1:0,y1:0,x2:l.len,y2:0,stroke:'#ffe08a','stroke-width':6,'stroke-linecap':'round',transform:`rotate(${l.ang})`},r);return r;});
+  v.t=el('text',{x:v.lx,y:v.ly,'text-anchor':v.anchor,'font-family':'Inter','font-weight':600,'font-size':13,fill:'#ffe9a8','paint-order':'stroke',stroke:'rgba(0,0,30,.85)','stroke-width':4},valG);
+  v.t.textContent=v.name;}
+
+/* particles: segments per loop */
+const LOOPS={blue:{col:'#bcd6ff',n:15,segs:[['M470,95 H420 V320 H485','vVC'],['M485,320 L548,310 L562,372','chRA'],['M562,372 L568,452','chRV'],['M568,452 L498,430','chRV'],['M498,430 H380 V665 H470','vPA']]},
+             red:{col:'#ffd0d0',n:15,segs:[['M810,665 H890 V320 H800','vPV'],['M800,320 L732,310 L718,372','chLA'],['M718,372 L714,452','chLV'],['M714,452 L668,398','chLV'],['M668,398 Q646,392 640,366 V122','vAO']]}};
+const partG=el('g',{filter:'url(#glow)'},cam);
+for(const k in LOOPS){const L=LOOPS[k];let cum=0;
+  L.segs=L.segs.map(([d,key])=>{const p=el('path',{d,fill:'none'});const len=p.getTotalLength();const o={p,key,len,start:cum};cum+=len;return o;});
+  L.total=cum;L.dots=[];for(let i=0;i<L.n;i++)L.dots.push(el('circle',{r:5.2,fill:L.col},partG));}
+
+/* ---------- DOM overlays ---------- */
+const ovl=document.getElementById('ovl');
+function div(cls,html,style){const d=document.createElement('div');d.className='abs '+cls;d.innerHTML=html;Object.assign(d.style,style);ovl.appendChild(d);return d;}
+const uTitle=div('', '<div class="kicker">STEM Explained</div><div class="h1" style="margin-top:14px">How Your<br>Heart Works</div>',{left:'80px',top:'120px'});
+const uStat=div('', '<div class="stat" id="statn">0</div><div class="statl">heartbeats every day</div>',{left:'80px',top:'400px'});
+const uRecap=div('', '<div class="kicker" style="margin-bottom:22px">In short</div>'+
+  ['<b>4</b><em>chambers</em>','<b>4</b><em>valves</em>','<b>2</b><em>loops</em>'].map(h=>`<div class="rec" style="opacity:0">${h}</div>`).join('')+
+  '<div id="rtag" class="statl" style="margin-top:26px;font-size:28px;color:#ff8a8a;font-weight:800;opacity:0">One beat at a time.</div>',{left:'80px',top:'170px'});
+const recRows=[...uRecap.querySelectorAll('.rec')],rtag=uRecap.querySelector('#rtag');
+const legB=div('', '<div class="leg"><i style="background:#3b82f6"></i>Oxygen-poor blood</div>',{left:'60px',top:'60px'});
+const legR=div('', '<div class="leg"><i style="background:#ef4444"></i>Oxygen-rich blood</div>',{left:'60px',top:'60px'});
+const stepUI={};
+TL.scenes.forEach(sc=>{ if(!sc.steps) return;
+  const id={blue_loop:3,red_loop:4,cycle:5}[sc.id];
+  const d=div('', sc.steps.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div>${s}</div></div>`).join(''),{left:'940px',top:'260px',width:'300px'});
+  stepUI[id]={d,rows:[...d.querySelectorAll('.step')]};});
+/* scene-2 annotations (screen space, matched to the structure camera) */
+const annA=div('ann','<div style="color:#9db8ff">ATRIA</div><span>receive blood</span>',{left:'960px',top:'218px'});
+const annV=div('ann','<div style="color:#9db8ff">VENTRICLES</div><span>pump blood out</span>',{left:'960px',top:'380px'});
+const annL=div('ann','<div style="color:#ffe08a">VALVES</div><span>one-way doors</span>',{left:'960px',top:'296px'});
+const lines=document.createElementNS(NS,'svg');lines.setAttribute('width',1280);lines.setAttribute('height',720);
+lines.style.cssText='position:absolute;left:0;top:0';ovl.appendChild(lines);
+const lnA=el('line',{x1:840,y1:247,x2:945,y2:247,stroke:'#9db8ff','stroke-width':2,'stroke-dasharray':'4 5'},lines);
+const lnV=el('line',{x1:820,y1:409,x2:945,y2:409,stroke:'#9db8ff','stroke-width':2,'stroke-dasharray':'4 5'},lines);
+const lnL=el('line',{x1:780,y1:324,x2:945,y2:324,stroke:'#ffe08a','stroke-width':2,'stroke-dasharray':'4 5'},lines);
+
+const cap=document.getElementById('cap'),capS=cap.querySelector('span');
+const statn=document.getElementById('statn');
+
+/* ---------- helpers ---------- */
+const bump=(c,a,b)=>{const u=(c-a)/(b-a);return u<=0||u>=1?0:Math.sin(Math.PI*u);};
+const sstep=x=>{x=clamp(x);return x*x*(3-2*x);};
+const avOpen=c=>c<.16?1:c<.20?1-sstep((c-.16)/.04):c<.46?0:c<.52?sstep((c-.46)/.06):1;
+const slOpen=c=>c<.16?0:c<.20?sstep((c-.16)/.04):c<.44?1:c<.48?1-sstep((c-.44)/.04):0;
+const chAt=(v)=>({op:v>=0.8?1:lerp(.22,1,v/.8),glow:clamp((v-0.8)/0.2)});
+
+function sceneAt(t){let s=TL.scenes[0];for(const x of TL.scenes) if(t>=x.start) s=x;return s;}
+
+/* ---------- THE frame function: everything is a pure function of t ---------- */
+window.renderFrame=function(t){
+  const st=stateAt(t),sc=sceneAt(t);
+  /* camera */
+  const [cx,cy,s,sx,sy]=st.cam;
+  cam.setAttribute('transform',`translate(${sx},${sy}) scale(${s}) translate(${-cx},${-cy})`);
+  /* bg */
+  bgDots.forEach(d=>{d.c.setAttribute('cx',d.x+Math.sin(t*.3+d.ph)*14);d.c.setAttribute('cy',(d.y-t*d.sp+720*10)%720);
+    d.c.setAttribute('opacity',.12+.1*Math.sin(t*.8+d.ph));});
+  /* cardiac phase */
+  const cued=sc.cycleMode==='cued';
+  const c=cued?clamp(st.cyc,0,1):(((t-sc.start)/sc.T)%1);
+  const amp=cued?1.7:1;
+  const A=bump(c,0,.16)*st.beat*amp,V=bump(c,.16,.46)*st.beat*amp;
+  sil.setAttribute('opacity',st.silOp);
+  sil.setAttribute('transform',`translate(640,420) scale(${1+0.012*V}) translate(-640,-420)`);
+  /* vessels + organs */
+  for(const k in vesG) vesG[k].setAttribute('opacity',st[k]);
+  bodyG.setAttribute('opacity',st.bodyOp);lungsG.setAttribute('opacity',st.lungsOp);
+  /* chambers */
+  for(const k in CH){const ch=CH[k],e=chAt(st['ch'+k]);
+    const sc2=1-0.085*(ch.atr?A:V);
+    ch.g0.setAttribute('opacity',e.op);
+    ch.g1.setAttribute('filter',e.glow>0.05?'url(#glow)':'none');
+    ch.g2.setAttribute('transform',`translate(${ch.cx},${ch.cy}) scale(${sc2}) translate(${-ch.cx},${-ch.cy})`);
+    ch.flash.setAttribute('opacity',0.28*(ch.atr?A:V)/amp);
+    ch.label.setAttribute('opacity',st.labOp*e.op);}
+  /* valves */
+  valG.setAttribute('opacity',st.valvesOp);
+  const av=avOpen(c),sl=slOpen(c);
+  for(const k in VAL){const v=VAL[k];v.rots.forEach((r,i)=>r.setAttribute('transform',`rotate(${v.leaves[i].open*(v.type==='av'?av:sl)})`));
+    v.t.setAttribute('opacity',st.vlabOp);}
+  /* particles */
+  const SP=150;
+  for(const k in LOOPS){const L=LOOPS[k];
+    L.dots.forEach((d,i)=>{
+      const s0=((t*SP+i*L.total/L.n)%L.total+L.total)%L.total;
+      const seg=L.segs.find(g=>s0>=g.start&&s0<g.start+g.len)||L.segs[L.segs.length-1];
+      const pt=seg.p.getPointAtLength(clamp(s0-seg.start,0,seg.len));
+      const edge=Math.min(1,s0/40,(L.total-s0)/40);
+      const vis=(seg.key[0]==='v'?st[seg.key]:chAt(st[seg.key]).op);
+      d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);d.setAttribute('opacity',clamp(vis)*st.partOp*edge);});}
+  partG.setAttribute('opacity',1);
+  /* overlays */
+  uTitle.style.opacity=st.ui_title;
+  uStat.style.opacity=st.ui_title;
+  const cnt=ease('power3.out')(clamp((t-0.8)/3.6));
+  statn.textContent=Math.round(100000*cnt).toLocaleString('en-US');
+  uRecap.style.opacity=st.ui_recap;
+  recRows.forEach((r,i)=>{const p=clamp(st.recapItems-i);r.style.opacity=ease('power2.out')(p);r.style.transform=`translateX(${(1-p)*-30}px)`;});
+  rtag.style.opacity=st.recapTag;
+  legB.style.opacity=st.legBlue;legR.style.opacity=st.legRed;
+  const stepVals={3:[st.ui_steps3,st.step3],4:[st.ui_steps4,st.step4],5:[st.ui_steps5,st.step5]};
+  for(const id in stepUI){let [op,idx]=stepVals[id];
+    if(id==5&&cued) idx=c<.16?0:c<.46?1:2;
+    stepUI[id].d.style.opacity=op;
+    stepUI[id].rows.forEach((r,i)=>{const a=clamp(1-Math.abs(idx-i));
+      r.style.opacity=lerp(.38,1,a);r.style.transform=`translateX(${a*8}px)`;
+      r.querySelector('.n').style.background=a>.5?(id==3?'#2f6bff':id==4?'#ef4444':'#f5b942'):'#1c2a55';
+      r.querySelector('.n').style.color=a>.5?'#fff':'#9db4ff';});}
+  const o3=st.annotAtria,o4=st.annotVent,o5=st.annotValve;
+  annA.style.opacity=o3;annV.style.opacity=o4;annL.style.opacity=o5;
+  lnA.setAttribute('opacity',o3);lnV.setAttribute('opacity',o4);lnL.setAttribute('opacity',o5);
+  /* captions */
+  let cur=null;for(const s of sc.sentences) if(t>=s.start-0.05&&t<=s.end+0.3) cur=s;
+  if(cur){capS.textContent=cur.text;cap.style.opacity=clamp((t-cur.start+0.05)/0.25)*clamp((cur.end+0.3-t)/0.25);}
+  else cap.style.opacity=0;
+};
+document.fonts.ready.then(()=>{window.READY=true;renderFrame(0);});
+</script></body></html>
