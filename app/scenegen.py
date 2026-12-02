@@ -113,7 +113,10 @@ class SceneJob:
         return issues
 
     def _used_slugs(self, code: str) -> list[str]:
-        return [s for s in re.findall(r"slug\s*:\s*['\"]([a-z0-9-]+)['\"]", code)]
+        """Slugs passed to h.asset: written inline (slug: 'x'), or kept in a variable (const SLUG = 'lib-x')."""
+        inline = re.findall(r"slug\s*:\s*['\"]([a-z0-9-]+)['\"]", code)
+        quoted = [s for s in re.findall(r"['\"`]([a-z0-9][a-z0-9-]*)['\"`]", code) if s.startswith("lib-") or s in self.assets]
+        return list(dict.fromkeys(inline + quoted))
 
     async def _validate(self, code: str, rnd: int, asset_issues: list[str]) -> list[str]:
         issues = list(asset_issues) + lint.lint(code)

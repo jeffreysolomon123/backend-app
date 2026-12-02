@@ -191,7 +191,7 @@ def prompt_block(lib: dict) -> str:
 async def gate(code: str, lib: dict, sid: str, log) -> list[str]:
     """Issues for the repair loop: offered pictures not used, or library objects drawn by hand."""
     issues = []
-    used = set(re.findall(r"slug\s*:\s*['\"]([a-z0-9-]+)['\"]", code))
+    used = set(re.findall(r"['\"`]([a-z0-9][a-z0-9-]*)['\"`]", code))   # inline or via a constant
     for c in lib["chosen"]:
         if c["slug"] not in used:
             issues.append(f"LIBRARY_ONLY: the library picture `{c['slug']}` for the {c['object']} is not placed; "
