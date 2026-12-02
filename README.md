@@ -115,6 +115,12 @@ The default is `ASSET_MODE=code`, which draws all diagrams in code; that output 
 3. A validation gate turns an unused picture, or a library object drawn by hand anyway, into a repair issue. If that is the only problem left after the last repair round, the scene is accepted and the violation is logged.
 4. When the library has no usable picture for an object, that object alone is drawn in code.
 
+**Per-video choice.** The web UI has a *pictures* dropdown, the API takes `"pictures"` and the CLI takes `--pictures`, with one of `default` (use `.env`), `bioicons` (library-only mode, Bioicons only, for this video and its asset-upgrade stage), `library` (library-only mode with `ASSET_SOURCES`) or `code`. The choice is saved in `request.json`, so re-runs keep it.
+
+`tech` is for technology topics. Physical objects come from one consistent multicolour style, Microsoft Fluent Emoji Flat (MIT): laptop, phone, satellite, battery, robot and so on. Devicon programming logos are used if that set is indexed (add `Programming` to `ICONIFY_CATEGORIES` and rebuild the Iconify index), followed by Wikimedia diagrams and your `manual_sources/`. Emoji sets have no router, server or circuit board, so those are drawn in code unless you add SVGs to `manual_sources/` or index Wikimedia with technology categories. To use a single Iconify set yourself, write `iconify:<set>` in `ASSET_SOURCES`, for example `ASSET_SOURCES=iconify:fluent-emoji-flat,bioicons`. For example, `python -m app.cli "Mitochondria" --pictures bioicons`, or for an existing job, `python -m app.cli --job <id> --from scenes --pictures bioicons`.
+
+**How pictures are found.** Icons whose title names the object come first, the way they would if you typed the object into bioicons.com. Simple plurals and Latin forms are matched too, so "mitochondrion" finds `mitochondria`, `mitochondrium 1`… and the shortest title is ranked first. These are followed by the keyword and semantic search results. If the picker answers `none_good` but the top candidate's title names exactly that object, that icon is used instead of drawing the object in code.
+
 `qa/library_assets.json` lists, per scene, each object, its candidates, the pick or the reason it fell back to code, and whether the picture was used. Credits for the pictures used are added at the end of the video and written to `credits.txt`. This mode can be combined with `ASSET_UPGRADE`, but it doesn't need it.
 
 ## Dev scripts

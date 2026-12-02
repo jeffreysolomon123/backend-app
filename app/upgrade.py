@@ -339,7 +339,7 @@ def credit_line(c: dict) -> str:
     return f"“{c['title']}”{who} ({src}, {c['license']})"
 
 
-async def run(job_dir: Path, tl: dict, sb: dict, scenes: list[dict], log) -> dict:
+async def run(job_dir: Path, tl: dict, sb: dict, scenes: list[dict], log, sources: list[str] | None = None) -> dict:
     """Returns {"upgrades": {scene: [spec]}, "credits": [...]} and writes the review files."""
     out = {"upgrades": {}, "credits": []}
     if not index_exists():
@@ -347,8 +347,8 @@ async def run(job_dir: Path, tl: dict, sb: dict, scenes: list[dict], log) -> dic
         (job_dir / "upgrades.json").write_text(json.dumps(out), encoding="utf-8")
         return out
     from playwright.async_api import async_playwright
-    ix = Index()
-    log(f"  asset sources: {', '.join(ix.sources) if ix.sources else 'all'} ({sum(ix.count().get(x, 0) for x in (ix.sources or ix.count()))} assets)")
+    ix = Index(sources)
+    log(f"  asset sources: {', '.join(ix.sources) if ix.sources else 'all'} ({len(ix.allowed_ids) if ix.allowed_ids is not None else sum(ix.count().values())} assets)")
     counter = [0]
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=web.LAUNCH_ARGS)

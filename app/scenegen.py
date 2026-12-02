@@ -219,7 +219,9 @@ class SceneJob:
         return self.report
 
 
-async def generate_all(job_dir: Path, tl: dict, sb: dict, log, only: list[str] | None = None) -> list[dict]:
+async def generate_all(job_dir: Path, tl: dict, sb: dict, log, only: list[str] | None = None,
+                       asset_mode: str | None = None, sources: list[str] | None = None) -> list[dict]:
+    asset_mode = asset_mode or config.ASSET_MODE
     from playwright.async_api import async_playwright
     from . import web
     (job_dir / "scenes").mkdir(exist_ok=True)
@@ -230,10 +232,10 @@ async def generate_all(job_dir: Path, tl: dict, sb: dict, log, only: list[str] |
         ctx = await browser.new_context(viewport={"width": 1280, "height": 720})
         await web.install_routes(ctx)
         index = None
-        if config.ASSET_MODE == "library_only":
+        if asset_mode == "library_only":
             from .asset_index import Index, exists
             if exists():
-                index = await asyncio.to_thread(Index)
+                index = await asyncio.to_thread(Index, sources)
                 log(f"  library-only mode: sources {', '.join(index.sources) if index.sources else 'all'}")
             else:
                 log("  library-only mode requested but no asset index found (run `python -m app.build_index`); drawing in code")

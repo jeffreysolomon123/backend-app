@@ -22,6 +22,55 @@ def _prompt(n):
     return (config.PROMPTS_DIR / n).read_text(encoding="utf-8")
 
 
+VIEW_WORDS = {"the", "and", "with", "for", "cross", "section", "sectional", "cutaway", "cut", "view", "diagram", "illustration",
+              "icon", "drawing", "picture", "simple", "outside", "outer", "side", "front", "top", "shaped", "detailed"}
+
+
+def _stem(w: str) -> str:
+    for suf in ("ions", "ion", "ium", "ia", "um", "es", "s", "a"):
+        if w.endswith(suf) and len(w) - len(suf) >= 4:
+            return w[:-len(suf)]
+    return w
+
+
+def _core(text: str) -> list[str]:
+    """Content-word stems: 'mitochondrion cross-section' -> ['mitochondr']; 'mitochondria' -> ['mitochondr']."""
+    out = []
+    for w in re.findall(r"[a-z]+", (text or "").lower()):
+        if len(w) > 2 and w not in VIEW_WORDS and _stem(w) not in out:
+            out.append(_stem(w))
+    return out
+
+
+def _title_match(name: str, row: dict) -> int:
+    """2 = the title names exactly this object (ignoring view words); 1 = the title contains it; 0 = no."""
+    n, t = set(_core(name)), set(_core(row.get("title")))
+    if not n or not t:
+        return 0
+    if n == t:
+        return 2
+    return 1 if n <= t else 0
+
+
+def _candidates(ix: Index, o: dict, k: int = 8) -> list[dict]:
+    """Assets named after the object first (like typing the object into bioicons.com), then the semantic search."""
+    named = ix.title_search(_core(o["name"]), k)
+    rows = ix.search(f"{o.get('query') or o['name']} {o['name']}", k)
+    seen, out = set(), []
+    for r in sorted(named, key=lambda r: -_title_match(o["name"], r)) + rows:
+        if r["uid"] not in seen:
+            seen.add(r["uid"])
+            out.append(r)
+    return out[:k]
+
+
+def _choice(p: dict, n: int):
+    ch = p.get("choice")
+    if isinstance(ch, str) and ch.strip().isdigit():
+        ch = int(ch.strip())
+    return ch if isinstance(ch, int) and 1 <= ch <= n else None
+
+
 def _slug(row) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", (row["title"] or "asset").lower()).strip("-")[:28] or "asset"
     return f"lib-{base}-{hashlib.sha1(row['uid'].encode()).hexdigest()[:6]}"
@@ -47,8 +96,7 @@ async def prepare(spec: dict, sb: dict, ix: Index, log) -> dict:
         return out
     cands = {}
     for o in objs:
-        rows = await asyncio.to_thread(ix.search, f"{o.get('query') or o['name']} {o['name']}", 8)
-        cands[o["name"]] = rows
+        cands[o["name"]] = await asyncio.to_thread(_candidates, ix, o, 8)
     lines = []
     for o in objs:
         lines.append(f"\nObject: {o['name']} (view: {o.get('view', 'any')})")
@@ -64,15 +112,30 @@ async def prepare(spec: dict, sb: dict, ix: Index, log) -> dict:
     except Exception as e:
         pick = {"picks": []}
         out["review"]["error"] = f"pick failed: {e}"
-    byname = {p.get("object"): p for p in pick.get("picks", [])}
-    for o in objs:
-        p = byname.get(o["name"], {})
+    picks = [p for p in pick.get("picks", []) if isinstance(p, dict)]
+    norm = lambda s: " ".join(_core(s))
+    byname = {norm(p.get("object", "")): p for p in picks}
+    for i, o in enumerate(objs):
+        p = byname.get(norm(o["name"]))
+        if p is None and len(picks) == len(objs):    # names paraphrased by the model: fall back to the order
+            p = picks[i]
+        p = p or {}
         rows = cands[o["name"]]
         entry = {"object": o["name"], "query": o.get("query"), "view": o.get("view"),
                  "candidates": [{"rank": i + 1, "title": c["title"], "source": c["source"], "license": c["license"], "uid": c["uid"]} for i, c in enumerate(rows)],
-                 "reason": p.get("reason", "")}
-        ch = p.get("choice")
-        if not isinstance(ch, int) or not 1 <= ch <= len(rows):
+                 "reason": p.get("reason", "") if p else "no pick returned for this object"}
+        ch = _choice(p, len(rows))
+        if ch is not None and ch != 1 and rows and _title_match(o["name"], rows[ch - 1]) == 2 and _title_match(o["name"], rows[0]) == 2:
+            # several icons are named after this object (mitochondria, mitochondrium 1, 2…): always take the first one,
+            # so every scene of the video shows the same picture of it
+            entry["reason"] = f"first exact title match \"{rows[0]['title']}\" used for consistency (picker chose #{ch}: {entry['reason']})"
+            ch = 1
+        if ch is None and rows and _title_match(o["name"], rows[0]) == 2:
+            # the library has an icon named exactly after this object (what you'd get typing it into bioicons.com):
+            # use it rather than hand-drawing the object
+            ch = 1
+            entry["reason"] = f"exact title match \"{rows[0]['title']}\" used (picker said: {entry['reason'] or 'nothing'})"
+        if ch is None:
             entry["decision"] = "code (no usable library picture)"
             out["missing"].append(o["name"])
             out["review"]["objects"].append(entry)
@@ -115,7 +178,8 @@ def prompt_block(lib: dict) -> str:
          "The pictures contain no text: label them with callouts or svgText. Point at a spot on a picture with "
          "`d.toScreen(x, y)` (viewBox units), or at the whole picture with `h.centerOf(d.svg)`. Choose a grid box with "
          "roughly the picture's aspect ratio (width/height). To put a picture INSIDE a diagram, pass the diagram's group as "
-         "parent and a box in that diagram's units: `h.asset(D.g, {id, slug, box: {x, y, w, h}})`."]
+         "parent and a box in that diagram's units: `h.asset(D.g, {id, slug, box: {x, y, w, h}})`. "
+         "To show several copies of an object (e.g. many mitochondria in a cell), call h.asset once per copy with different ids."]
     for c in lib["chosen"]:
         a = lib["assets"][c["slug"]]["meta"]
         s.append(f"- slug `{c['slug']}`: \"{a['title']}\" to show the {c['object']}; aspect {c['aspect']}, viewBox {a['viewBox']}")

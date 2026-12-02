@@ -10,6 +10,25 @@ from .log import JobLog
 
 STAGES = ["plan", "audio", "scenes", "upgrade", "compose", "render"]   # "upgrade" only does work when ASSET_UPGRADE=true
 
+# per-video picture options (web UI / API / --pictures). None or "default" = use the .env settings.
+PICTURES = ("default", "code", "library", "bioicons", "tech")
+# "tech": one consistent multicolour icon style for devices/gadgets (Fluent Emoji Flat, MIT), programming logos if the
+# Devicon set is indexed (ICONIFY_CATEGORIES must include "Programming"), then Wikimedia diagrams and your manual sources.
+TECH_SOURCES = ["iconify:fluent-emoji-flat", "iconify:devicon", "wikimedia", "manual"]
+
+
+def picture_settings(pictures: str | None) -> tuple[str, list[str] | None]:
+    """-> (asset_mode, sources). sources None = config.ASSET_SOURCES."""
+    if pictures == "code":
+        return "code", None
+    if pictures == "library":
+        return "library_only", None
+    if pictures == "bioicons":
+        return "library_only", ["bioicons"]
+    if pictures == "tech":
+        return "library_only", TECH_SOURCES
+    return config.ASSET_MODE, None
+
 
 def new_job_id(topic: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", topic.lower()).strip("-")[:40] or "video"
@@ -38,7 +57,7 @@ def first_missing(d: Path) -> str:
 
 
 async def run(topic: str | None = None, dialogue: bool = False, job_id: str | None = None, from_stage: str | None = None,
-              only_scenes: list[str] | None = None, log: JobLog | None = None) -> dict:
+              only_scenes: list[str] | None = None, log: JobLog | None = None, pictures: str | None = None) -> dict:
     if job_id is None:
         job_id = new_job_id(topic)
     d = job_dir(job_id)
@@ -46,11 +65,16 @@ async def run(topic: str | None = None, dialogue: bool = False, job_id: str | No
         req = _read(d, "request.json")
         topic = topic or req["topic"]
         dialogue = dialogue or req.get("dialogue", False)
+        if pictures and pictures != req.get("pictures"):     # re-running a job with a different picture option
+            (d / "request.json").write_text(json.dumps({**req, "pictures": pictures}), encoding="utf-8")
+        pictures = pictures or req.get("pictures")
     else:
-        (d / "request.json").write_text(json.dumps({"topic": topic, "dialogue": dialogue}), encoding="utf-8")
+        (d / "request.json").write_text(json.dumps({"topic": topic, "dialogue": dialogue, "pictures": pictures}), encoding="utf-8")
+    asset_mode, sources = picture_settings(pictures)
     log = log or JobLog(d)
     start = STAGES.index(from_stage or first_missing(d))
-    log(f"job {job_id} | topic: {topic!r} | dialogue={dialogue} | starting at stage '{STAGES[start]}'")
+    log(f"job {job_id} | topic: {topic!r} | dialogue={dialogue} | pictures={pictures or 'default'} "
+        f"(mode {asset_mode}, sources {', '.join(sources or config.ASSET_SOURCES) or 'all'}) | starting at stage '{STAGES[start]}'")
 
     if start <= 0:
         with log.stage("1 plan + fact-check"):
@@ -64,7 +88,7 @@ async def run(topic: str | None = None, dialogue: bool = False, job_id: str | No
 
     if start <= 2:
         with log.stage("3-5 scenes (generate, validate, repair, assets)"):
-            res = await scenegen.generate_all(d, tl, sb, log, only=only_scenes)
+            res = await scenegen.generate_all(d, tl, sb, log, only=only_scenes, asset_mode=asset_mode, sources=sources)
             if only_scenes and (d / "scenes.json").exists():
                 prev = {r["id"]: r for r in _read(d, "scenes.json")}
                 prev.update({r["id"]: r for r in res})
@@ -76,7 +100,7 @@ async def run(topic: str | None = None, dialogue: bool = False, job_id: str | No
         if config.ASSET_UPGRADE:
             from . import upgrade
             with log.stage("5b asset upgrade (optional)"):
-                await upgrade.run(d, tl, sb, scenes, log)
+                await upgrade.run(d, tl, sb, scenes, log, sources=sources)
         else:
             log("  asset upgrade: off (ASSET_UPGRADE=false)")
 

@@ -32,6 +32,14 @@ video{width:100%;border-radius:10px;background:#000;aspect-ratio:16/9}
 <form id="f">
   <input id="topic" type="text" placeholder="e.g. Distillation of crude oil" autocomplete="off" required>
   <label><input id="dialogue" type="checkbox"> dialogue mode</label>
+  <label>pictures
+    <select id="pictures" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:#0e1730;color:var(--ink);font:inherit">
+      <option value="default">default (.env)</option>
+      <option value="bioicons">Bioicons only</option>
+      <option value="tech">Tech icons</option>
+      <option value="library">all icon libraries</option>
+      <option value="code">drawn in code</option>
+    </select></label>
   <button id="go">Generate</button>
 </form>
 <div class="chips" style="margin-top:10px" id="ex"></div>
@@ -52,7 +60,7 @@ let job = null, next = 0, timer = null;
 $('f').onsubmit = async e => {
   e.preventDefault();
   $('go').disabled = true; $('log').textContent = ''; $('stats').textContent = ''; $('dl').style.display = 'none'; $('vid').removeAttribute('src');
-  const r = await fetch('/api/jobs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: $('topic').value, dialogue: $('dialogue').checked }) });
+  const r = await fetch('/api/jobs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: $('topic').value, dialogue: $('dialogue').checked, pictures: $('pictures').value }) });
   if (!r.ok) { $('status').textContent = 'error: ' + await r.text(); $('go').disabled = false; return; }
   open((await r.json()).job_id);
 };

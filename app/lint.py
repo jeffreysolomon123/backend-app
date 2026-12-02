@@ -94,6 +94,7 @@ def lint_svg(svg: str, any_colour: bool = False) -> list[str]:
     for m in ([] if any_colour else re.finditer(r"#[0-9a-fA-F]{3,8}\b", svg)):
         if m.group(0).lower() not in THEME_HEX:
             issues.append(f"colour {m.group(0)} is not a theme token")
-    if re.search(r"<script|on\w+\s*=", svg, re.I):
+    # attribute must start with "on" (onclick=, onload=...); a bare `on\w+=` also matched e.g. specularConstant=
+    if re.search(r"<script|\son[a-z]+\s*=", svg, re.I):
         issues.append("scripts/event handlers are not allowed in assets")
     return issues

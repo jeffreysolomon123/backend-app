@@ -17,12 +17,13 @@ RUNNING: dict[str, dict] = {}   # job_id -> {"log": JobLog, "status": str, "erro
 class JobReq(BaseModel):
     topic: str
     dialogue: bool = False
+    pictures: str | None = None   # default | code | library | bioicons | tech
 
 
-def _worker(job_id: str, topic: str, dialogue: bool):
+def _worker(job_id: str, topic: str, dialogue: bool, pictures: str | None):
     st = RUNNING[job_id]
     try:
-        asyncio.run(pipeline.run(topic, dialogue, job_id, log=st["log"]))
+        asyncio.run(pipeline.run(topic, dialogue, job_id, log=st["log"], pictures=pictures))
         st["status"] = "done"
     except Exception as e:
         st["status"] = "error"
@@ -34,10 +35,12 @@ def _worker(job_id: str, topic: str, dialogue: bool):
 def create_job(req: JobReq):
     if not req.topic.strip():
         raise HTTPException(400, "topic is empty")
+    if req.pictures and req.pictures not in pipeline.PICTURES:
+        raise HTTPException(400, f"pictures must be one of {pipeline.PICTURES}")
     job_id = pipeline.new_job_id(req.topic)
     d = pipeline.job_dir(job_id)
     RUNNING[job_id] = {"log": JobLog(d, echo=True), "status": "running", "error": None}
-    threading.Thread(target=_worker, args=(job_id, req.topic.strip(), req.dialogue), daemon=True).start()
+    threading.Thread(target=_worker, args=(job_id, req.topic.strip(), req.dialogue, req.pictures), daemon=True).start()
     return {"job_id": job_id}
 
 

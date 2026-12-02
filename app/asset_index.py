@@ -132,7 +132,8 @@ def exists() -> bool:
 
 class Index:
     def __init__(self, sources: list[str] | None = None):
-        """sources: restrict every search to these sources (default: config.ASSET_SOURCES; empty = all)."""
+        """sources: restrict every search to these sources (default: config.ASSET_SOURCES; empty = all).
+        An entry is a whole source ("bioicons", "wikimedia") or one Iconify set ("iconify:fluent-emoji-flat")."""
         self.db = connect()
         self.emb = np.load(EMB).astype(np.float32) if EMB.exists() else None
         self.emb_ids = np.load(EMB_IDS) if EMB_IDS.exists() else None
@@ -140,11 +141,31 @@ class Index:
         self.sources = [x for x in (config.ASSET_SOURCES if sources is None else sources) if x]
         self.allowed_ids = None
         if self.sources:
-            q = f"SELECT id FROM assets WHERE source IN ({','.join('?' * len(self.sources))})"
-            self.allowed_ids = {r[0] for r in self.db.execute(q, self.sources)}
+            where, args = self._where()
+            self.allowed_ids = {r[0] for r in self.db.execute(f"SELECT id FROM assets WHERE {where}", args)}
             if self.emb is not None:   # restrict the embedding matrix itself so filtered sources never crowd the pool
                 keep = np.isin(self.emb_ids, np.fromiter(self.allowed_ids, dtype=np.int64, count=len(self.allowed_ids)))
                 self.emb, self.emb_ids = self.emb[keep], self.emb_ids[keep]
+
+    def _where(self) -> tuple[str, list]:
+        """SQL condition on the assets table for self.sources."""
+        whole = [s for s in self.sources if ":" not in s]
+        sets = [s for s in self.sources if ":" in s]
+        parts, args = [], []
+        if whole:
+            parts.append(f"source IN ({','.join('?' * len(whole))})")
+            args += whole
+        for s in sets:                       # uid of an Iconify icon is "iconify:<set>:<name>"
+            parts.append("uid LIKE ?")
+            args.append(s.rstrip(":") + ":%")
+        return "(" + " OR ".join(parts) + ")", args
+
+    def priority(self, row: dict) -> int:
+        """Position of the row's source in self.sources (earlier = preferred)."""
+        for i, s in enumerate(self.sources):
+            if (":" in s and row["uid"].startswith(s.rstrip(":") + ":")) or row["source"] == s:
+                return i
+        return len(self.sources)
 
     def count(self) -> dict:
         return {r[0]: r[1] for r in self.db.execute("SELECT source, COUNT(*) FROM assets GROUP BY source")}
@@ -159,6 +180,28 @@ class Index:
             return row["svg"]
         return (config.ASSET_INDEX_DIR / row["path"]).read_text(encoding="utf-8", errors="replace")
 
+    def title_search(self, stems: list[str], k: int = 10) -> list[dict]:
+        """Assets whose TITLE contains every stem as a word prefix (e.g. "mitochondr" -> mitochondria, mitochondrium).
+        Shortest titles first, so an icon named exactly after the object beats "mitochondria grey" etc."""
+        stems = [s for s in stems if re.fullmatch(r"[a-z0-9]{3,}", s)]
+        if not stems:
+            return []
+        q = " AND ".join(f'title : "{s}"*' for s in stems)
+        src_sql, args = "", [q]
+        if self.sources:
+            where, wargs = self._where()
+            src_sql = f" AND rowid IN (SELECT id FROM assets WHERE {where})"
+            args += wargs
+        with self.lock:
+            ids = [r[0] for r in self.db.execute(f"SELECT rowid FROM fts WHERE fts MATCH ?{src_sql} LIMIT 200", args).fetchall()]
+        out = []
+        for aid in ids:
+            row = self.get(aid)
+            if row and license_ok(row["license"]) and (self.allowed_ids is None or aid in self.allowed_ids):
+                out.append(row)
+        out.sort(key=lambda r: (len(re.findall(r"[a-z]+", (r["title"] or "").lower())), self.priority(r), r["title"] or ""))
+        return out[:k]
+
     def search(self, query: str, k: int = 10, pool: int = 60) -> list[dict]:
         """Hybrid search: FTS5 bm25 + embedding cosine, merged with reciprocal-rank fusion."""
         ranks: dict[int, float] = {}
@@ -167,8 +210,9 @@ class Index:
             q = " OR ".join(f'"{w}"*' for w in words)
             src_sql, args = "", [q]
             if self.sources:
-                src_sql = f" AND rowid IN (SELECT id FROM assets WHERE source IN ({','.join('?' * len(self.sources))}))"
-                args += self.sources
+                where, wargs = self._where()
+                src_sql = f" AND rowid IN (SELECT id FROM assets WHERE {where})"
+                args += wargs
             with self.lock:
                 rows = self.db.execute(f"SELECT rowid FROM fts WHERE fts MATCH ?{src_sql} ORDER BY bm25(fts, 3.0, 1.0) LIMIT ?",
                                        (*args, pool)).fetchall()

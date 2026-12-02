@@ -66,7 +66,7 @@ ASSET_INDEX_DIR = ROOT / "asset_index"
 MANUAL_SOURCES_DIR = ROOT / "manual_sources"
 ALLOW_SHARE_ALIKE = _flag("ALLOW_SHARE_ALIKE")
 # which indexed sources the upgrade layer may use, e.g. "bioicons,togotv". Empty = all of
-# iconify, bioicons, togotv, wikimedia, manual.
+# iconify, bioicons, togotv, wikimedia, manual. A single Iconify set is written "iconify:<set>", e.g. "iconify:fluent-emoji-flat".
 ASSET_SOURCES = [x.strip().lower() for x in os.getenv("ASSET_SOURCES", "").split(",") if x.strip()]          # CC-BY-SA assets are excluded unless true
 EMBED_MODEL = os.getenv("EMBED_MODEL", "minishlab/potion-base-8M")
 MODEL_UPGRADE = os.getenv("MODEL_UPGRADE", "deepseek-chat")
